@@ -146,13 +146,11 @@ def draw_block(c: canvas.Canvas, group: dict, x: float, y: float, width: float, 
         yy = draw_lines(c, lines["example"], tx, yy, regular, 6.75, 7.8, colors.HexColor("#31496a"))
     if lines["note"]:
         yy -= 1.2
-        c.setFillColor(SOFT)
         note_h = len(lines["note"]) * 7.4 + 4
-        c.roundRect(tx - 3, yy - note_h + 3, width - 10, note_h, 2, stroke=0, fill=1)
-        c.setFillColor(MUTED)
         c.setStrokeColor(accent)
         c.setLineWidth(1.2)
         c.line(tx - 3, yy + 1, tx - 3, yy - note_h + 2)
+        c.setFillColor(MUTED)
         yy = draw_lines(c, lines["note"], tx + 3, yy - 1, regular, 6.45, 7.4, MUTED)
     return y - height
 
@@ -160,28 +158,24 @@ def draw_block(c: canvas.Canvas, group: dict, x: float, y: float, width: float, 
 def draw_header(c: canvas.Canvas, fonts: tuple[str, str, str]) -> None:
     regular, bold, serif = fonts
     c.setFillColor(NAVY)
-    c.setFont(bold, 7.1)
-    c.drawString(30, PAGE_H - 29, "S U B J U N C T I V E   T R I G G E R S")
-    c.setFont(serif, 21)
-    c.drawString(30, PAGE_H - 52, "Quick Reference")
-    c.setFont(regular, 7.2)
+    c.setFont(serif, 20.5)
+    c.drawString(30, PAGE_H - 40, "SUBJUNCTIVE TRIGGERS")
+    c.setFont(bold, 9.2)
     c.setFillColor(MUTED)
-    c.drawRightString(PAGE_W - 30, PAGE_H - 48, "Spanish subjunctive triggers and structures")
+    c.drawString(31, PAGE_H - 56, "Quick Reference")
     c.setStrokeColor(LIGHT_LINE)
     c.setLineWidth(0.8)
     c.line(30, PAGE_H - 69, PAGE_W - 30, PAGE_H - 69)
 
 
-def draw_footer(c: canvas.Canvas, fonts: tuple[str, str, str], page_num: int, total: int) -> None:
+def draw_footer(c: canvas.Canvas, fonts: tuple[str, str, str]) -> None:
     regular, bold, serif = fonts
     c.setStrokeColor(LIGHT_LINE)
     c.setLineWidth(0.6)
     c.line(30, 28, PAGE_W - 30, 28)
     c.setFont(regular, 6.2)
     c.setFillColor(MUTED)
-    c.drawString(30, 16, "Subjunctive triggers - Quick reference · Created by Azael · © 2026")
-    if total > 1:
-        c.drawRightString(PAGE_W - 30, 16, f"{page_num} / {total}")
+    c.drawCentredString(PAGE_W / 2, 16, "Subjunctive Trigger Map · Quick Reference · Created by Azael · © 2026")
 
 
 def render_page(c: canvas.Canvas, groups: list[dict], fonts: tuple[str, str, str], total: int, page_num: int) -> bool:
@@ -193,6 +187,7 @@ def render_page(c: canvas.Canvas, groups: list[dict], fonts: tuple[str, str, str
     bottom = 39
     columns = [groups[i::3] for i in range(3)]
     overflow = False
+    group_gap = 16
     for col, items in enumerate(columns):
         x = margin + col * (col_w + gap)
         y = top
@@ -201,12 +196,12 @@ def render_page(c: canvas.Canvas, groups: list[dict], fonts: tuple[str, str, str
             if y - h < bottom:
                 overflow = True
                 break
-            y = draw_block(c, group, x, y, col_w, fonts) - 5
+            y = draw_block(c, group, x, y, col_w, fonts) - group_gap
         c.setStrokeColor(LIGHT_LINE)
         if col < 2:
             c.setLineWidth(0.35)
             c.line(x + col_w + gap / 2, top + 2, x + col_w + gap / 2, bottom + 2)
-    draw_footer(c, fonts, page_num, total)
+    draw_footer(c, fonts)
     return overflow
 
 
