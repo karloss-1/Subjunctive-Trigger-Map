@@ -108,6 +108,15 @@ main {
   transition:margin-right .32s ease;
   outline:none
 }
+.site-footer {
+  max-width:1640px;
+  margin:0 auto;
+  padding:0 42px 28px;
+  color:var(--muted);
+  font-size:12px;
+  line-height:1.5;
+  letter-spacing:.02em
+}
 .intro {
   display:flex;
   align-items:center;
@@ -481,6 +490,9 @@ to {
 }
 
 @media(min-width:1101px) {
+  .detail-open .site-footer {
+  padding-right:calc(42px + var(--panel) + 10px)
+}
   .detail-open main {
   margin-right:calc(var(--panel) + 10px)
 }
@@ -596,6 +608,9 @@ to {
 main {
   padding:30px 28px 50px
 }
+.site-footer {
+  padding:0 28px 24px
+}
 
 }
 
@@ -625,6 +640,9 @@ nav {
 }
 main {
   padding:28px 20px 40px
+}
+.site-footer {
+  padding:0 20px 24px
 }
 .intro {
   margin-bottom:28px;
@@ -826,4 +844,3 @@ body {
 }
 
 }
-
