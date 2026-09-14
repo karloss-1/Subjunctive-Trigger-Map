@@ -28,5 +28,5 @@ export const triggerGroups = [
   group('meaning', 'Verbos con cambio de interpretación', 'speech', 'sand', ['decir que', 'sentir que', 'admitir que'], ['decir que', 'no decir que', 'sentir que', 'admitir que', 'comprender que', 'entender que', 'parecer que', 'suponer que', 'aceptar que'], ['Dice que viene mañana. (information)', 'Le digo que venga mañana. (influence)', 'Siento que no puedas venir. (reaction)'], 'Mood depends on whether the speaker asserts or informs the content, or presents it as influence, evaluation, reaction, rejection, or non-asserted information.', '', 'Mood changes with the intended interpretation.'),
 ];
 export const groupsById = Object.fromEntries(triggerGroups.map(g => [g.id, g]));
-// Intentionally no PDF asset: replace null with a reviewed PDF URL when available.
-export const pdfUrl = null;
+// Reviewed quick-reference PDF bundled with the app.
+export const pdfUrl = './docs/subjunctive-triggers-quick-reference.pdf';
