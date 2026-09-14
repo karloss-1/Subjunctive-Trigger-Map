@@ -21,18 +21,17 @@ HERE = Path(__file__).resolve().parent
 PAGE_W, PAGE_H = landscape(letter)
 
 NAVY = colors.HexColor("#102451")
-BLUE = colors.HexColor("#2d62aa")
 MUTED = colors.HexColor("#536988")
-LIGHT_LINE = colors.HexColor("#dbe5f1")
-SOFT = colors.HexColor("#f7f9fc")
-PALETTE = {
-    "blue": colors.HexColor("#6b9ee3"),
-    "rose": colors.HexColor("#d85d79"),
-    "lavender": colors.HexColor("#8e78c7"),
-    "mint": colors.HexColor("#5c9f95"),
-    "sand": colors.HexColor("#c88942"),
-    "aqua": colors.HexColor("#5c9eae"),
-}
+LIGHT_LINE = colors.HexColor("#cbd9e7")
+STEEL = colors.HexColor("#4b83b9")
+TEAL = colors.HexColor("#16827e")
+OCHRE = colors.HexColor("#b8791b")
+BAND_PALETTE = (
+    (STEEL, colors.HexColor("#e6eff8")),
+    (OCHRE, colors.HexColor("#fbf1df")),
+    (TEAL, colors.HexColor("#e3f2f0")),
+    (colors.HexColor("#315c91"), colors.HexColor("#e8eef7")),
+)
 
 
 def load_groups() -> list[dict]:
@@ -107,13 +106,14 @@ def draw_lines(c: canvas.Canvas, lines: Iterable[str], x: float, y: float, font:
 
 def block_height(group: dict, width: float, fonts: tuple[str, str, str]) -> tuple[float, dict]:
     regular, bold, serif = fonts
-    title_lines = wrap(group["name"], serif, 9.6, width - 12)
+    title_lines = wrap(group["name"], serif, 9.6, width - 39)
     trigger_lines = wrap(compact_triggers(group), bold, 7.7, width - 12)
     example = group["examples"][0] if group["examples"] else ""
     example_lines = wrap(example, regular, 6.75, width - 12)
     note_text = group.get("essential", "")
     note_lines = wrap(note_text, regular, 6.45, width - 12) if note_text else []
-    height = 4 + len(title_lines) * 11.0 + 2 + len(trigger_lines) * 8.6
+    band_h = max(21.0, len(title_lines) * 10.6 + 7)
+    height = band_h + 5 + 2 + len(trigger_lines) * 8.6
     if example_lines:
         height += 2.5 + len(example_lines) * 7.8
     if note_lines:
@@ -122,15 +122,25 @@ def block_height(group: dict, width: float, fonts: tuple[str, str, str]) -> tupl
     return height, {"title": title_lines, "triggers": trigger_lines, "example": example_lines, "note": note_lines}
 
 
-def draw_block(c: canvas.Canvas, group: dict, x: float, y: float, width: float, fonts: tuple[str, str, str]) -> float:
+def draw_block(c: canvas.Canvas, group: dict, number: int, x: float, y: float, width: float, fonts: tuple[str, str, str]) -> float:
     regular, bold, serif = fonts
     height, lines = block_height(group, width, fonts)
-    accent = PALETTE.get(group.get("color"), BLUE)
+    accent, band = BAND_PALETTE[(number - 1) % len(BAND_PALETTE)]
+    title_leading = 10.6
+    band_h = max(21.0, len(lines["title"]) * title_leading + 7)
+    c.setFillColor(band)
+    c.roundRect(x, y - band_h, width, band_h, 4, stroke=0, fill=1)
+    badge_w = 23
+    badge_h = min(21, band_h - 4)
     c.setFillColor(accent)
-    c.roundRect(x, y - height + 3, 3, height - 6, 1.5, stroke=0, fill=1)
-    tx = x + 10
-    yy = y - 1
-    yy = draw_lines(c, lines["title"], tx, yy, serif, 9.6, 11.0, NAVY)
+    c.roundRect(x + 2, y - band_h + (band_h - badge_h) / 2, badge_w, badge_h, 4, stroke=0, fill=1)
+    c.setFillColor(colors.white)
+    c.setFont(bold, 8.6)
+    c.drawCentredString(x + 2 + badge_w / 2, y - band_h / 2 - 3, str(number))
+    tx = x + 31
+    yy = y - (band_h - len(lines["title"]) * title_leading) / 2 - 8.2
+    yy = draw_lines(c, lines["title"], tx, yy, serif, 9.6, title_leading, NAVY)
+    yy = y - band_h - 6
     yy -= 1
     c.setFont(bold, 5.5)
     c.setFillColor(MUTED)
@@ -158,11 +168,26 @@ def draw_block(c: canvas.Canvas, group: dict, x: float, y: float, width: float, 
 def draw_header(c: canvas.Canvas, fonts: tuple[str, str, str]) -> None:
     regular, bold, serif = fonts
     c.setFillColor(NAVY)
-    c.setFont(serif, 20.5)
-    c.drawString(30, PAGE_H - 40, "SUBJUNCTIVE TRIGGERS")
-    c.setFont(bold, 9.2)
+    title = "Subjunctive Trigger Map"
+    title_size = 22.5
+    c.setFont(serif, title_size)
+    c.drawString(30, PAGE_H - 40, title)
+    divider_x = 30 + pdfmetrics.stringWidth(title, serif, title_size) + 11
+    c.setStrokeColor(LIGHT_LINE)
+    c.setLineWidth(1)
+    c.line(divider_x, PAGE_H - 28, divider_x, PAGE_H - 52)
+    c.setFont(bold, 11.5)
     c.setFillColor(MUTED)
-    c.drawString(31, PAGE_H - 56, "Quick Reference")
+    c.drawString(divider_x + 12, PAGE_H - 39, "Quick Reference")
+    badge_x = PAGE_W - 30 - 176
+    badge_y = PAGE_H - 52
+    c.setFillColor(colors.HexColor("#e6eff8"))
+    c.roundRect(badge_x, badge_y, 176, 31, 5, stroke=0, fill=1)
+    c.setFillColor(NAVY)
+    c.setFont(bold, 6.4)
+    c.drawCentredString(badge_x + 88, badge_y + 19, "17 KEY TRIGGER GROUPS")
+    c.setFont(bold, 6.0)
+    c.drawCentredString(badge_x + 88, badge_y + 9, "FOR THE SPANISH SUBJUNCTIVE")
     c.setStrokeColor(LIGHT_LINE)
     c.setLineWidth(0.8)
     c.line(30, PAGE_H - 69, PAGE_W - 30, PAGE_H - 69)
@@ -187,16 +212,20 @@ def render_page(c: canvas.Canvas, groups: list[dict], fonts: tuple[str, str, str
     bottom = 39
     columns = [groups[i::3] for i in range(3)]
     overflow = False
-    group_gap = 16
+    available = top - bottom
     for col, items in enumerate(columns):
         x = margin + col * (col_w + gap)
+        heights = [block_height(group, col_w, fonts)[0] for group in items]
+        spare = available - sum(heights)
+        group_gap = min(27, max(10, (spare - 4) / max(1, len(items) - 1)))
         y = top
-        for group in items:
+        for row, group in enumerate(items):
             h, _ = block_height(group, col_w, fonts)
             if y - h < bottom:
                 overflow = True
                 break
-            y = draw_block(c, group, x, y, col_w, fonts) - group_gap
+            number = col * 6 + row + 1
+            y = draw_block(c, group, number, x, y, col_w, fonts) - group_gap
         c.setStrokeColor(LIGHT_LINE)
         if col < 2:
             c.setLineWidth(0.35)
