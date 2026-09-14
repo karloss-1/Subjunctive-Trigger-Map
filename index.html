@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#102451">
+  <meta name="description" content="A compact reference to Spanish subjunctive triggers, organized by context, with examples and a cheat sheet.">
+  <title>Subjunctive Trigger Map · Spanish Practice Center</title>
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./src/styles.css">
+  <script type="module" src="./src/app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="brand"><svg aria-hidden="true" viewBox="0 0 48 32"><path d="M3 25c1-7 7-4 10-9S20 3 25 6s6 11 12 12 8 2 8 7-10-1-15-1-6 4-13 3S6 25 3 25Z"/></svg><span>Spanish Practice Center</span></div>
+    <nav aria-label="Primary"><button id="map-nav" class="nav-button active" aria-current="page">Map</button><button id="sheet-nav" class="nav-button">Cheat Sheet</button></nav>
+  </header>
+  <main id="main" tabindex="-1">
+    <section id="map-view" aria-labelledby="map-title">
+      <div class="intro"><div><p class="eyebrow">Subjunctive</p><h1 id="map-title">Subjunctive Trigger Map</h1><p class="subtitle">Explore the most common subjunctive triggers by category.</p></div><p class="hint">Select a group to explore<br>triggers, examples & key notes.</p></div>
+      <div id="map" class="map-layout"></div>
+    </section>
+    <section id="sheet-view" aria-labelledby="sheet-title" hidden>
+      <div class="intro sheet-intro"><div><p class="eyebrow">Subjunctive</p><h1 id="sheet-title">Cheat Sheet</h1></div><div class="pdf-action"><button id="download-pdf" class="download" aria-disabled="true" aria-describedby="pdf-status">Download PDF <span aria-hidden="true">↓</span></button><p id="pdf-status">PDF not yet available.</p></div></div>
+      <div id="cheat-sheet"></div>
+    </section>
+  </main>
+  <div id="backdrop" class="backdrop" hidden></div>
+  <aside id="detail" class="detail" role="dialog" aria-labelledby="detail-title" hidden>
+    <button id="close-detail" class="close" aria-label="Close details"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+    <div id="detail-content"></div>
+  </aside>
+</body>
+</html>
