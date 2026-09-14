@@ -22,7 +22,7 @@ test('grammatical distinctions and exceptions remain present', () => {
  assert.ok(groupsById.time.triggers.includes('antes de que'));
  assert.match(groupsById.time.note,/Antes de que takes the subjunctive/);
  assert.match(groupsById.possibility.note,/indicative/);
- assert.match(groupsById.doubt.note,/does not automatically/);
+ assert.match(groupsById.doubt.note,/Negation alone does not trigger.*does not assert/);
  assert.match(groupsById.superlatives.note,/not always obligatory/);
  assert.match(groupsById.manner.note,/actual result/);
  assert.match(groupsById.asif.triggers.join(' '),/pluperfect/);
