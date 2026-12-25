@@ -29,5 +29,47 @@ test('grammatical distinctions and exceptions remain present', () => {
  assert.equal(groupsById.influence.triggers.length,16);
  assert.equal(groupsById.emotions.triggers.length,13);
  assert.ok(!triggerGroups.some(g=>g.triggers.some(t=>/a lo mejor|igual y/.test(t))));
- assert.equal(pdfUrl,null);
+ assert.equal(pdfUrl,'./docs/subjunctive-triggers-quick-reference.pdf');
+});
+
+import {guide, moods, times, match, rows, sequence} from '../src/guide.js';
+
+test('all topics have bilingual guidance, valid cross-links and analyzable forms',()=>{
+  assert.deepEqual(Object.keys(guide).sort(),Object.keys(groupsById).sort());
+  for(const [id,a] of Object.entries(guide)) {
+    assert.ok(moods[a.kind]);
+    assert.equal(a.rule.length,2);
+    assert.ok(a.rule.every(Boolean));
+    assert.ok(a.related.every(r=>r!==id && guide[r]));
+    assert.ok(a.examples.length>=2);
+    for(const lang of [0,1]) {
+      for(const [title,items] of rows(groupsById[id],lang)) {
+        assert.ok(title && items.length && items.every(Boolean));
+      }
+    }
+    for(const e of [...a.examples,...sequence]) {
+      assert.ok(moods[e.mood] && times[e.tense] && e.verb);
+      assert.equal(e.label.length,2);
+      assert.equal(e.text.match(/\*[^*]+\*/g)?.length,1,e.text);
+      assert.match(e.text,/\[.+?\]/);
+    }
+  }
+  assert.equal(new Set(sequence.map(e=>e.tense)).size,4);
+});
+test('search handles accents, pronouns, inflected forms and multiple meanings',()=>{
+  const hits = q=>Object.keys(guide).filter(id=>match(id,q));
+  assert.deepEqual(hits(' OJALA '),['ojala']);
+  assert.deepEqual(hits('me pidio que'),['influence']);
+  assert.deepEqual(hits('les da miedo que'),['emotions']);
+  assert.deepEqual(hits('mientras'),['time','condition']);
+  assert.deepEqual(hits('siempre que'),['time','condition']);
+  assert.deepEqual(hits('even though'),['concession']);
+  assert.deepEqual(hits('as long as'),['condition']);
+  assert.deepEqual(hits('zzzzz'),[]);
+  assert.equal(hits('').length,17);
+});
+test('grouped lists retain the influence and emotion inventories',()=>{
+  assert.deepEqual(rows(groupsById.influence,1).flatMap(r=>r[1]).sort(),[...groupsById.influence.triggers].sort());
+  assert.equal(rows(groupsById.emotions,1)[1][1].length,13);
+  assert.deepEqual(rows(groupsById.time,1)[1][1],['antes de que']);
 });
