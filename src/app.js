@@ -1,6 +1,6 @@
 import {macroGroups,groupsById,pdfUrl} from './content.js';
 import {icon} from './icons.js';
-import {guide,match,normalize,rows,moods,times,sequence} from './guide.js';
+import {guide,notes,match,normalize,rows,moods,times,sequence} from './guide.js?v=2.2';
 
 const $ = id => document.getElementById(id);
 const dialog = $('detail');
@@ -18,6 +18,12 @@ const visible = () => macroGroups.flatMap(m=>m.groups).filter(id=>match(id,searc
 const link = id => '#' + (sheet ? 'sheet/' : '') + id;
 const macroFor = id => macroGroups.find(m=>m.groups.includes(id));
 const pill = kind => `<span class="pill ${kind}">${moods[kind][lang]}</span>`;
+
+function explanation(g) {
+  const note = notes[g.id]?.[lang];
+  const extra = note ? `<br><strong>${tr('Note','Nota')}.</strong> ${note}` : '';
+  return guide[g.id].rule[lang] + extra;
+}
 
 function expressions(g) {
   return rows(g,lang).map(([title,items])=>`<div class="row"><b>${title}</b>
@@ -76,7 +82,7 @@ function renderMap() {
         const g = groupsById[id], a = guide[id];
         const title = `<span class="heading" lang="es">${icon(g.icon)}${g.name}</span>`;
         const attrs = `href="${link(id)}" data-topic="${id}" aria-haspopup="dialog"`;
-        if(sheet) return `<article><a ${attrs}>${title}</a><div>${expressions(g)}<p>${a.rule[lang]}</p></div></article>`;
+        if(sheet) return `<article><a ${attrs}>${title}</a><div>${expressions(g)}<p>${explanation(g)}</p></div></article>`;
         const phrases = preview(g);
         return `<a class="card"  ${attrs}>${title}<span class="preview" lang="es">${phrases.map(p=>`<span>${p}</span>`).join(' · ')}</span>${previewKind(g,phrases)}</a>`;
       }).join('') + '</div></section>';
@@ -116,7 +122,7 @@ function renderDetail() {
     `<details><summary>${tr('Tense sequence with esperar','Concordancia temporal con esperar')}</summary>
       ${sequence.map((e,i)=>example(e,i,true)).join('')}</details>` : '';
   $('content').innerHTML=`<h2 id="detail-title" lang="es">${icon(g.icon)}${g.name}</h2>
-    <p class="rule">${a.rule[lang]}</p>${controls}
+    <p class="rule">${explanation(g)}</p>${controls}
     <div class="pairs">${a.examples.map((e,i)=>example(e,i)).join('')}</div>
     <small>${tr('Select an underlined verb for its analysis.','Selecciona un verbo subrayado para ver su análisis.')}</small>
     <details ${presenting?'':'open'}><summary>${tr('Expressions & structures','Expresiones y estructuras')}</summary>${expressions(g)}</details>

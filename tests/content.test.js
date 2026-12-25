@@ -73,3 +73,26 @@ test('grouped lists retain the influence and emotion inventories',()=>{
   assert.equal(rows(groupsById.emotions,1)[1][1].length,13);
   assert.deepEqual(rows(groupsById.time,1)[1][1],['antes de que']);
 });
+
+import {notes} from '../src/guide.js';
+
+test('bilingual usage notes and examples cover the main contrasts',()=>{
+  for (const id of ['evaluations','doubt','time','condition']) {
+    assert.equal(notes[id].length,2);
+    assert.ok(notes[id].every(s=>s.trim().length>0));
+  }
+  for (const [id,verb,modes] of [
+    ['desires','manejar',['inf','sub']],
+    ['evaluations','vivir',['ind','sub']],
+    ['time','terminar',['ind','sub']],
+    ['meaning','estar',['ind','sub']]
+  ]) {
+    for(const mood of modes) assert.ok(guide[id].examples.some(e=>e.verb===verb && e.mood===mood));
+  }
+  assert.ok(guide.time.examples.some(e=>e.text.includes('antes de que') && e.mood==='sub' && e.tense==='past'));
+  assert.ok(guide.doubt.examples.some(e=>e.text.includes('No sabía que') && e.mood==='ind'));
+  for (const id of ['doubt','evaluations']) {
+    for(const expression of groupsById[id].triggers)
+      assert.ok(rows(groupsById[id],1).flatMap(r=>r[1]).includes(expression));
+  }
+});
