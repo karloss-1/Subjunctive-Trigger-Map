@@ -154,3 +154,4 @@ h3 { margin:14px 0 8px }
   .languages button { padding-inline:8px }
 }
 @media(prefers-reduced-motion:reduce) { .card { transition:none } }
+.preview > span { display:inline-block; max-width:100% }

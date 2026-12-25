@@ -26,10 +26,23 @@ function expressions(g) {
 
 function preview(g) {
   const q = normalize(search.value);
-  if (!q) return g.preview;
+  if (!q) return g.id==='possibility' ? ['puede que','quizá','tal vez'] : g.preview;
   const phrases = [...g.preview,...rows(g,lang).flatMap(r=>r[1])];
+  const exact = phrases.filter(t=>normalize(t)===q);
+  if (exact.length) return [exact[0]];
   const matches = phrases.filter(t=>normalize(t).includes(q));
   return matches.length ? [...new Set(matches)].slice(0,3) : g.preview;
+}
+
+function previewKind(g, phrases) {
+  if (g.id==='possibility' || g.id==='time' || g.id==='evaluations') {
+    const labels = rows(g,lang).filter(([,items]) =>
+      items.some(item => phrases.includes(item))).map(([label])=>label);
+    if (labels.length===1) return '<span class="pill">'+labels[0]+'</span>';
+    if (g.id==='possibility') return '<span class="pill">'+tr('Varies by expression','Según la expresión')+'</span>';
+  }
+  if (g.id==='condition' && phrases.includes('si')) return pill('context');
+  return pill(guide[g.id].kind);
 }
 
 function renderMap() {
@@ -64,7 +77,8 @@ function renderMap() {
         const title = `<span class="heading" lang="es">${icon(g.icon)}${g.name}</span>`;
         const attrs = `href="${link(id)}" data-topic="${id}" aria-haspopup="dialog"`;
         if(sheet) return `<article><a ${attrs}>${title}</a><div>${expressions(g)}<p>${a.rule[lang]}</p></div></article>`;
-        return `<a class="card" ${attrs}>${title}<span class="preview" lang="es">${preview(g).join(' · ')}</span>${pill(a.kind)}</a>`;
+        const phrases = preview(g);
+        return `<a class="card"  ${attrs}>${title}<span class="preview" lang="es">${phrases.map(p=>`<span>${p}</span>`).join(' · ')}</span>${previewKind(g,phrases)}</a>`;
       }).join('') + '</div></section>';
   }).join('');
 }
